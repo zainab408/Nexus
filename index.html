@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXUS v2.0 — Enterprise Deep-Tech Cyber Ecosystem</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            // Naye fonts yahan map kar diye taake classes badalni na parhein
+            lexend: ['"Plus Jakarta Sans"', 'sans-serif'],
+            orbitron: ['"Space Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            cyan: { DEFAULT: '#00D4FF', 400: '#22d3ee', 500: '#06b6d4' },
+            purple: { DEFAULT: '#9D50BB', 400: '#B96FD8', 500: '#9D50BB' },
+            neon: '#00D4FF',
+            plasma: '#9D50BB',
+            fire: '#FF2D78',
+            acid: '#7FFF00',
+            darkest: '#030303'
+          },
+          animation: {
+            'matrix-fade': 'matrixFade 20s linear infinite',
+            'float-fast': 'floatY 4s ease-in-out infinite',
+            'float-slow': 'floatY 8s ease-in-out infinite',
+            'pulse-glow': 'pulseGlow 4s ease-in-out infinite',
+            'scanline': 'scanline 6s linear infinite'
+          },
+          keyframes: {
+            floatY: { '0%,100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-20px)' } },
+            pulseGlow: { '0%,100%': { boxShadow: '0 0 15px rgba(0,212,255,0.2)' }, '50%': { boxShadow: '0 0 40px rgba(0,212,255,0.5)' } },
+            scanline: { '0%': { transform: 'translateY(-100%)' }, '100%': { transform: 'translateY(100%)' } }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --neon: #00D4FF;
+      --plasma: #9D50BB;
+      --fire: #FF2D78;
+      --acid: #7FFF00;
+      --bg: #030303;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      font-family: 'Plus Jakarta Sans', sans-serif; /* Naya Font Globally Applied */
+      color: #cbd5e1;
+      overflow-x: hidden;
+    }
+    
+    /* Luxury Precision Cursor Hardware */
+    @media (min-width: 1024px) {
+      #cursor { position: fixed; width: 6px; height: 6px; background: #fff; border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); box-shadow: 0 0 10px var(--neon), 0 0 20px var(--neon); transition: width 0.2s, height 0.2s; }
+      #cursor-ring { position: fixed; width: 40px; height: 40px; border: 1px solid rgba(0,212,255,0.3); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: transform 0.1s ease-out, border-color 0.2s; }
+      body { cursor: none; }
+      .cursor-hover #cursor { width: 12px; height: 12px; background: var(--fire); }
+      .cursor-hover #cursor-ring { transform: translate(-50%,-50%) scale(1.4); border-color: var(--fire); }
+    }
+
+    /* Ambient Engine Layering */
+    .bg-grid-matrix {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: 
+        linear-gradient(rgba(0,212,255,0.015) 1px, transparent 1px), 
+        linear-gradient(90deg, rgba(0,212,255,0.015) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+    .neon-blur-top { position: fixed; top: -10%; left: 10%; width: 500px; height: 500px; background: radial-gradient(circle, rgba(0,212,255,0.07) 0%, transparent 70%); z-index: 0; pointer-events: none; }
+    .neon-blur-bottom { position: fixed; bottom: -10%; right: 5%; width: 600px; height: 600px; background: radial-gradient(circle, rgba(157,80,187,0.08) 0%, transparent 70%); z-index: 0; pointer-events: none; }
+
+    /* Ultra Advanced Glassmorphism specs */
+    .glass-panel { background: rgba(10, 10, 15, 0.45); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+    .glass-card { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.04); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    .glass-card:hover { background: rgba(255, 255, 255, 0.05); border-color: rgba(0,212,255,0.2); transform: translateY(-4px); }
+    
+    .text-glow-cyan { text-shadow: 0 0 10px rgba(0,212,255,0.5), 0 0 25px rgba(0,212,255,0.2); }
+    .text-glow-purple { text-shadow: 0 0 10px rgba(157,80,187,0.5), 0 0 25px rgba(157,80,187,0.2); }
+
+    /* SPA Architecture Engine */
+    .page-view { display: none; opacity: 0; transform: translateY(15px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .page-view.active-view { display: block; opacity: 1; transform: translateY(0); }
+
+    /* Neon custom button wrappers */
+    .neon-btn-cyan { border: 1px solid var(--neon); background: rgba(0,212,255,0.05); box-shadow: inset 0 0 10px rgba(0,212,255,0.1); transition: all 0.3s; }
+    .neon-btn-cyan:hover { background: var(--neon); color: #000; box-shadow: 0 0 20px rgba(0,212,255,0.4); }
+  </style>
+</head>
+<body class="antialiased">
+
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <div class="bg-grid-matrix"></div>
+  <div class="neon-blur-top"></div>
+  <div class="neon-blur-bottom"></div>
+
+  <header class="sticky top-0 z-50 bg-black/40 backdrop-blur-md border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 flex items-center justify-between">
+      
+      <div onclick="switchRouting('home')" class="flex items-center gap-4 cursor-pointer group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan to-purple p-0.5 shadow-lg group-hover:rotate-90 transition-all duration-500">
+          <div class="w-full h-full bg-darkest rounded-xl flex items-center justify-center font-orbitron font-black text-white text-base">N</div>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-orbitron font-black tracking-widest text-white text-xl text-glow-cyan">NEXUS</span>
+          <span class="text-[9px] font-mono tracking-widest text-cyan/70 uppercase">Decentralized Core v2.0</span>
+        </div>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-1.5 p-1 bg-white/5 border border-white/5 rounded-xl">
+        <button onclick="switchRouting('home')" class="router-trigger px-5 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider text-white transition-all" data-page="home">01 // Dashboard</button>
+        <button onclick="switchRouting('freelancer')" class="router-trigger px-5 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider text-white/50 transition-all hover:text-white" data-page="freelancer">02 // Freelancer Ecosystem</button>
+        <button onclick="switchRouting('solutions')" class="router-trigger px-5 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider text-white/50 transition-all hover:text-white" data-page="solutions">03 // Quantum Solutions</button>
+        <button onclick="switchRouting('network')" class="router-trigger px-5 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider text-white/50 transition-all hover:text-white" data-page="network">04 // Global Grid Control</button>
+      </nav>
+
+      <div class="hidden sm:flex items-center gap-4">
+        <button onclick="triggerAuthPortal()" class="px-5 py-2.5 text-xs font-semibold text-white/80 uppercase tracking-wider hover:text-cyan transition-all font-mono"><i class="fa-solid fa-key mr-2 text-cyan"></i>Auth Terminal</button>
+        <button onclick="switchRouting('solutions')" class="px-6 py-2.5 text-xs font-bold text-black bg-gradient-to-r from-cyan to-purple rounded-xl uppercase tracking-wider hover:opacity-90 transition-all shadow-lg shadow-cyan/20">Initialize Sync</button>
+      </div>
+
+      <button id="hamburger-action" class="lg:hidden p-3 text-white/80 hover:text-white focus:outline-none">
+        <i class="fa-solid fa-bars-staggered text-xl"></i>
+      </button>
+    </div>
+
+    <div id="mobile-drawer" class="hidden lg:hidden fixed inset-x-0 top-24 bg-darkest/95 backdrop-blur-2xl border-b border-cyan/20 p-6 flex flex-col gap-4 z-40">
+      <button onclick="switchRouting('home'); toggleDrawer();" class="text-left py-3 border-b border-white/5 text-white font-semibold font-mono">01 // HOME PLATFORM</button>
+      <button onclick="switchRouting('freelancer'); toggleDrawer();" class="text-left py-3 border-b border-white/5 text-white/70 font-mono">02 // WOMEN FREELANCER HUB</button>
+      <button onclick="switchRouting('solutions'); toggleDrawer();" class="text-left py-3 border-b border-white/5 text-white/70 font-mono">03 // ENTERPRISE ARCHITECTURE</button>
+      <button onclick="switchRouting('network'); toggleDrawer();" class="text-left py-3 border-b border-white/5 text-white/70 font-mono">04 // PERIMETER TELEMETRY</button>
+      <div class="grid grid-cols-2 gap-4 pt-2">
+        <button onclick="triggerAuthPortal(); toggleDrawer();" class="py-3 text-xs font-mono font-bold text-center border border-white/10 rounded-xl text-white">AUTH GATE</button>
+        <button onclick="switchRouting('solutions'); toggleDrawer();" class="py-3 text-xs font-mono font-bold text-center bg-gradient-to-r from-cyan to-purple text-black rounded-xl">SYNC STREAM</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+    <section id="view-home" class="page-view active-view space-y-20">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center pt-4">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-cyan/10 border border-cyan/30 text-xs text-cyan font-medium font-mono">
+            <span class="w-2 h-2 rounded-full bg-cyan animate-ping"></span> DATACENTER DEPLOYMENT LOGGED IN [NODE: KHI]
+          </div>
+          <h1 class="font-orbitron font-black text-4xl sm:text-6xl text-white leading-tight">
+            The Decentralized <span class="bg-gradient-to-r from-cyan via-purple to-fire bg-clip-text text-transparent">Quantum Kernel</span> For Deep Tech Workflows.
+          </h1>
+          <p class="text-white/60 text-base sm:text-lg max-w-2xl leading-relaxed">
+            NEXUS merges next-generation enterprise application orchestration pipelines with a specialized encrypted workspace ecosystem optimized exclusively for professional female engineers, data specialists, and creative visionaries globally.
+          </p>
+          <div class="flex flex-wrap gap-4 pt-4">
+            <button onclick="switchRouting('freelancer')" class="px-8 py-4 bg-gradient-to-r from-cyan to-purple text-black font-bold rounded-xl uppercase text-xs tracking-wider hover:shadow-xl hover:shadow-cyan/30 transition-all">Launch Freelancer Core</button>
+            <button onclick="switchRouting('solutions')" class="px-8 py-4 neon-btn-cyan text-cyan text-xs font-bold uppercase tracking-wider rounded-xl">View System Architecture</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 glass-panel rounded-2xl p-6 relative overflow-hidden border border-white/10">
+          <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-cyan to-purple"></div>
+          <div class="flex items-center justify-between border-b border-white/5 pb-4 mb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-fire animate-pulse"></span>
+              <span class="font-orbitron text-xs font-bold text-white/50 uppercase tracking-widest">Core telemetry feed</span>
+            </div>
+            <span class="text-[10px] font-mono text-cyan bg-cyan/10 px-2 py-0.5 rounded border border-cyan/20">SYS_OK</span>
+          </div>
+          
+          <div class="space-y-3 font-mono text-[11px] h-72 overflow-y-hidden" id="live-kernel-stream">
+            <div class="p-3 bg-white/[0.02] border border-white/5 rounded-xl flex items-start gap-3">
+              <i class="fa-solid fa-server mt-0.5 text-cyan"></i>
+              <div>
+                <p class="text-white/90 font-medium">Mainframe initialization synchronized successfully.</p>
+                <p class="text-white/40 text-[9px]">Hash ID: SHA-256//92A7XF • Latency response: 4ms</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-8">
+        <div class="border-l-2 border-cyan pl-4">
+          <h2 class="font-orbitron text-xl font-bold uppercase text-white tracking-wider">Ecosystem Operational Framework</h2>
+          <p class="text-xs text-white/40 font-mono">Autonomous protocol layers deployed onto localized clusters</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="glass-panel p-6 rounded-2xl border border-white/5 space-y-4">
+            <div class="w-10 h-10 rounded-xl bg-cyan/10 flex items-center justify-center text-cyan"><i class="fa-solid fa-microchip"></i></div>
+            <h3 class="font-orbitron text-base font-bold text-white">Quantum Pipeline Optimization</h3>
+            <p class="text-xs text-white/50 leading-relaxed">Automated load-balancing mechanisms managing localized thread traffic arrays with zero telemetry packet loss logs.</p>
+          </div>
+          <div class="glass-panel p-6 rounded-2xl border border-white/5 space-y-4">
+            <div class="w-10 h-10 rounded-xl bg-purple/10 flex items-center justify-center text-purple"><i class="fa-solid fa-fingerprint"></i></div>
+            <h3 class="font-orbitron text-base font-bold text-white">Zero-Knowledge Ledger Gateways</h3>
+            <p class="text-xs text-white/50 leading-relaxed">Cryptographic proof architectures processing sensitive settlement transactions securely over perimeter multi-chains.</p>
+          </div>
+          <div class="glass-panel p-6 rounded-2xl border border-white/5 space-y-4">
+            <div class="w-10 h-10 rounded-xl bg-acid/10 flex items-center justify-center text-acid"><i class="fa-solid fa-cubes"></i></div>
+            <h3 class="font-orbitron text-base font-bold text-white">Decentralized Content Mesh</h3>
+            <p class="text-xs text-white/50 leading-relaxed">Distributed file storage architecture ensuring fast structural replication parameters across peripheral proxy edge locations.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-8 border border-white/5 grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+        <div class="lg:col-span-2 space-y-4">
+          <h3 class="font-orbitron text-xl font-black text-white uppercase tracking-wider">Ready to deploy your node configuration profile?</h3>
+          <p class="text-xs text-white/60 leading-relaxed max-w-xl">
+            Access our command line tool packages to deploy decentralized smart instances inside the secure peripheral sandbox environment. Read setup telemetry documentations to sync localized infrastructure nodes automatically.
+          </p>
+        </div>
+        <div class="flex lg:justify-end">
+          <button onclick="triggerAuthPortal()" class="px-8 py-4 bg-white text-black font-extrabold uppercase text-xs tracking-widest rounded-xl hover:bg-cyan hover:scale-105 transition-all">Get API Key token</button>
+        </div>
+      </div>
+
+    </section>
+
+    <section id="view-freelancer" class="page-view space-y-16">
+      
+      <div class="text-center space-y-4 max-w-3xl mx-auto">
+        <span class="px-4 py-1.5 rounded-full bg-purple/10 border border-purple/30 text-xs font-mono text-purple-400 font-bold uppercase tracking-widest">Empowerment Matrix Perimeter</span>
+        <h2 class="font-orbitron text-3xl sm:text-5xl font-black tracking-tight text-white uppercase">Women Freelancer Hub</h2>
+        <p class="text-white/60 text-sm sm:text-base leading-relaxed">
+          Welcome to the absolute premium perimeter built specifically to empower, secure, and accelerate elite female developers, UI engineers, AI prompts architects, and project designers across global nodes.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="glass-panel p-8 rounded-2xl border border-purple/20 space-y-4 relative overflow-hidden">
+          <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-purple/5 rounded-full blur-2xl"></div>
+          <span class="text-xs font-mono uppercase text-purple-400 font-bold tracking-widest">// Safeguarded Escrow Pipeline</span>
+          <h3 class="font-orbitron text-xl font-bold text-white">Automated Milestone Smart Settlements</h3>
+          <p class="text-xs text-white/50 leading-relaxed">
+            Never follow up manually for contract payments again. Our integrated smart ledger locks budget clearances instantly upon task initialization parameters. When milestone telemetry passes approval validations, funds execute dispersal sequences straight into verified vaults instantly.
+          </p>
+        </div>
+        <div class="glass-panel p-8 rounded-2xl border border-cyan/20 space-y-4 relative overflow-hidden">
+          <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-cyan/5 rounded-full blur-2xl"></div>
+          <span class="text-xs font-mono uppercase text-cyan font-bold tracking-widest">// Global Mentorship Array</span>
+          <h3 class="font-orbitron text-xl font-bold text-white">Elite Tech Networking & Incubation Labs</h3>
+          <p class="text-xs text-white/50 leading-relaxed">
+            Gain verified clearance tokens into secret technical workgroups chaired by expert female technology directors spanning tier-1 global corporations. Participate inside technical hackathons, receive optimized proposal audits, and build high-ticket engineering authority effortlessly.
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/5 pb-4">
+          <h3 class="font-orbitron text-lg font-bold text-white uppercase">Active Engineers Verified Pool</h3>
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-acid animate-ping"></span>
+            <span class="text-xs font-mono text-white/40">Total Active Profiles: 1,842 Candidates</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <div class="glass-card p-6 rounded-2xl relative overflow-hidden flex flex-col justify-between group">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-cyan to-purple p-0.5">
+                    <div class="w-full h-full bg-darkest rounded-xl flex items-center justify-center font-orbitron font-bold text-white text-sm">ZA</div>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-white text-sm">Zainab Ahmed</h4>
+                    <p class="text-[10px] text-cyan font-mono tracking-wider">Node: KHI_ALPHA</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-mono text-acid bg-acid/10 border border-acid/20 px-2 py-0.5 rounded">AVAILABLE</span>
+              </div>
+              <p class="text-xs text-white/60 leading-relaxed">
+                Specialized Senior Blockchain Architect focusing on Zero-Knowledge EVM rollup infrastructure layers and automated Rust smart-contract auditing mechanisms.
+              </p>
+              <div class="flex flex-wrap gap-1.5 pt-2">
+                <span class="text-[9px] font-mono bg-white/5 px-2 py-0.5 rounded text-white/50">Rust</span>
+                <span class="text-[9px] font-mono bg-white/5 px-2 py-0.5 rounded text-white/50">Solidity</span>
+                <span class="text-[9px] font-mono bg-white/5 px-2 py-0.5 rounded text-white/50">ZK-Snarks</span>
+              </div>
+            </div>
+            <div class="pt-6 mt-6 border-t border-white/5 flex items-center justify-between text-xs">
+              <span class="text-white/40">Hourly Allocation: <b class="text-white font-mono">$85/hr</b></span>
+              <button onclick="triggerAuthPortal()" class="text-cyan font-semibold group-hover:underline text-[11px]">Initiate Query <i class="fa-solid fa-arrow-right ml-1"></i></button>
+            </div>
+          </div>
+
+          <div class="glass-card p-6 rounded-2xl relative overflow-hidden flex flex-col justify-between group">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-cyan to-purple p-0.5">
+                    <div class="w-full h-full bg-darkest rounded-xl flex items-center justify-center font-orbitron font-bold text-white text-sm">AK</div>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-white text-sm">Ayesha Khan</h4>
+                    <p class="text-[10px] text-purple-400 font-mono tracking-wider">Node: LHE_CENTRAL</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-mono text-acid bg-acid/10 border border-acid/20 px-2 py-0.5 rounded">AVAILABLE</span>
+              </div>
+              <p class="text-xs text-white/60 leading-relaxed">
+                Full-Stack Machine Learning Operations specialist. Calibrating deep data neural models pipelines, PyTorch deployments, and custom LLM model fine-tuning frameworks.
+              </p>
+              <div class="flex flex-wrap gap-1.5 pt-2">
+                <span class="text-[9px] font-mono bg-white/5 px-2 py-0.5 rounded text-white/50">Python</span>
+                <span class="text-[9px] font-mono bg-white/5 px-2 py-0.5 rounded text-white/50">PyTorch</span>
+                <span class="text-[9px] font-mono bg-white/5 px-2 py-0.5 rounded text-white/50">MLOps</span>
+              </div>
+            </div>
+            <div class="pt-6 mt-6 border-t border-white/5 flex items-center justify-between text-xs">
+              <span class="text-white/40">Hourly Allocation: <b class="text-white font-mono">$95/hr</b></span>
+              <button onclick="triggerAuthPortal()" class="text-cyan font-semibold group-hover:underline text-[11px]">Initiate Query <i class="fa-solid fa-arrow-right ml-1"></i></button>
+            </div>
+          </div>
+
+          <div class="glass-card p-6 rounded-2xl relative overflow-hidden flex flex-col justify-between group">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-cyan to-purple p-0.5">
+                    <div class="w-full h-full bg-darkest rounded-xl flex items-center justify-center font-orbitron font-bold text-white text-sm">SM</div>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-white text-sm">Sara Malik</h4>
+                    <p class="text-[10px] text-fire font-mono tracking-wider">Node: ISB_PROXY</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-mono text-yellow-400 bg-yellow-400/10 border border-yellow-400/20 px-2 py-0.5 rounded">IN_MEETING</span>
+              </div>
+              <p class="text-xs text-white/60 leading-relaxed">
+                Expert Cyber Threat Intelligence Operator and AWS Enterprise Cloud Systems Architect specializing in penetration testing metrics and IAM vault structures.
+              </p>
+              <div class="flex flex-wrap gap-1.5 pt-2">
+                <span class="text-[9px] font-mono bg-white/5 px-2 py-0.5 rounded text-white/50">AWS Cloud</span>
+                <span class="text-[9px] font-mono bg-white/5 px-2 py-0.5 rounded text-white/50">PenTesting</span>
+                <span class="text-[9px] font-mono bg-white/5 px-2 py-0.5 rounded text-white/50">IAM Sec</span>
+              </div>
+            </div>
+            <div class="pt-6 mt-6 border-t border-white/5 flex items-center justify-between text-xs">
+              <span class="text-white/40">Hourly Allocation: <b class="text-white font-mono">$110/hr</b></span>
+              <button onclick="triggerAuthPortal()" class="text-cyan font-semibold group-hover:underline text-[11px]">Initiate Query <i class="fa-solid fa-arrow-right ml-1"></i></button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <section id="view-solutions" class="page-view space-y-16">
+      
+      <div class="text-center space-y-4 max-w-3xl mx-auto">
+        <h2 class="font-orbitron text-3xl sm:text-5xl font-black text-white uppercase tracking-tight">Quantum Solutions Architecture</h2>
+        <p class="text-white/60 text-sm sm:text-base">
+          Inspect production workloads and infrastructure analytical models scaling autonomously across virtualization containment engines.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <div class="lg:col-span-8 glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
+          <div class="flex items-center justify-between border-b border-white/5 pb-4">
+            <div>
+              <h3 class="font-orbitron text-sm font-bold text-white tracking-widest uppercase">Ecosystem Workload Data Stream Analytics</h3>
+              <p class="text-[10px] text-white/40 font-mono">Dynamic multi-variant monitoring tracking node response patterns</p>
+            </div>
+            <span class="text-xs font-mono text-cyan bg-cyan/10 px-3 py-1 rounded-full animate-pulse border border-cyan/20">LIVE METRIC OVERRIDE</span>
+          </div>
+          <div class="relative w-full h-80">
+            <canvas id="nexusDeepEngineChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
+          <h3 class="font-orbitron text-xs font-black uppercase text-white tracking-widest">// Hardware Cluster Capacities</h3>
+          
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1.5">
+                <span class="text-white/50">Quantum Threading Relay</span>
+                <span class="text-cyan font-bold">94.8%</span>
+              </div>
+              <div class="w-full h-2 bg-white/5 rounded-full overflow-hidden border border-white/5">
+                <div class="bg-gradient-to-r from-cyan to-purple h-full rounded-full" style="width: 94.8%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1.5">
+                <span class="text-white/50">Localized Database Synchronization</span>
+                <span class="text-purple-400 font-bold">81.2%</span>
+              </div>
+              <div class="w-full h-2 bg-white/5 rounded-full overflow-hidden border border-white/5">
+                <div class="bg-gradient-to-r from-purple to-fire h-full rounded-full" style="width: 81.2%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1.5">
+                <span class="text-white/50">Edge Proxy Cluster Replication</span>
+                <span class="text-acid font-bold">99.98%</span>
+              </div>
+              <div class="w-full h-2 bg-white/5 rounded-full overflow-hidden border border-white/5">
+                <div class="bg-gradient-to-r from-acid to-cyan h-full rounded-full" style="width: 99.98%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1.5">
+                <span class="text-white/50">Biometric Firewall Security Load</span>
+                <span class="text-fire font-bold">12.4%</span>
+              </div>
+              <div class="w-full h-2 bg-white/5 rounded-full overflow-hidden border border-white/5">
+                <div class="bg-gradient-to-r from-fire to-yellow-500 h-full rounded-full" style="width: 12.4%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/5 font-mono text-[10px] text-white/60 space-y-2">
+            <p class="text-white font-bold uppercase text-[11px] text-cyan"><i class="fa-solid fa-microchip mr-2"></i>Kernel Diagnostic Note:</p>
+            <p>All processing cores are executing logic loops inside optimized thermal conditions. System scale is adapting smoothly dynamically.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="glass-panel rounded-2xl p-6 border border-white/5 space-y-4">
+        <h3 class="font-orbitron text-sm font-bold text-white tracking-widest uppercase">// System Cluster Micro-Ledger Records</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full font-mono text-xs text-left">
+            <thead>
+              <tr class="border-b border-white/10 text-white/40 uppercase text-[10px]">
+                <th class="py-3 px-4">Node System Reference</th>
+                <th class="py-3 px-4">Cluster Type</th>
+                <th class="py-3 px-4">Encryption Layer</th>
+                <th class="py-3 px-4">Bandwidth Capacity</th>
+                <th class="py-3 px-4 text-right">Integrity Index</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5 text-white/80">
+              <tr>
+                <td class="py-3.5 px-4 font-bold text-white">NEXUS-NODE-KHI-01</td>
+                <td class="py-3.5 px-4 text-cyan">Primary Cluster Core</td>
+                <td class="py-3.5 px-4">AES-256-GCM</td>
+                <td class="py-3.5 px-4">1.2 TB/s</td>
+                <td class="py-3.5 px-4 text-acid text-right">99.99%</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-bold text-white">NEXUS-NODE-LHE-04</td>
+                <td class="py-3.5 px-4 text-purple">Secondary Grid Array</td>
+                <td class="py-3.5 px-4">ChaCha20-Poly1305</td>
+                <td class="py-3.5 px-4">840 GB/s</td>
+                <td class="py-3.5 px-4 text-acid text-right">99.98%</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-bold text-white">NEXUS-NODE-ISB-09</td>
+                <td class="py-3.5 px-4 text-fire">Edge Compute Relay</td>
+                <td class="py-3.5 px-4">Z-Knowledge Proofs</td>
+                <td class="py-3.5 px-4">420 GB/s</td>
+                <td class="py-3.5 px-4 text-acid text-right">100.00%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <section id="view-network" class="page-view space-y-16">
+      
+      <div class="text-center space-y-4 max-w-3xl mx-auto">
+        <h2 class="font-orbitron text-3xl sm:text-5xl font-black text-white uppercase tracking-tight">Global Grid Map Controls</h2>
+        <p class="text-white/60 text-sm sm:text-base">
+          Track secure decentralized data telemetry configurations processing in real-time across worldwide hardware node topologies.
+        </p>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-6 relative min-h-[400px] flex flex-col justify-between overflow-hidden bg-black/80 border border-white/5">
+        
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-cyan/[0.02] to-transparent h-full w-full pointer-events-none animate-scanline"></div>
+        
+        <div class="relative z-10 flex flex-wrap gap-4 items-center justify-between border-b border-white/5 pb-4 font-mono text-xs">
+          <div class="text-white/40">// CONSOLE_ROUTING_GRID_TELEMETRY</div>
+          <div class="flex flex-wrap gap-4">
+            <span class="text-cyan"><i class="fa-solid fa-circle text-[7px] animate-pulse mr-1"></i> Hub 01: Americas Gateway</span>
+            <span class="text-purple"><i class="fa-solid fa-circle text-[7px] animate-pulse mr-1"></i> Hub 02: Euro-Zone Transit</span>
+            <span class="text-acid"><i class="fa-solid fa-circle text-[7px] animate-pulse mr-1"></i> Hub 03: APAC Edge</span>
+          </div>
+        </div>
+
+        <div class="relative h-80 w-full border border-white/5 rounded-xl bg-darkest/40 my-6 flex items-center justify-center overflow-hidden">
+          
+          <div class="absolute inset-0 opacity-10 pointer-events-none bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80')"></div>
+          
+          <span class="font-orbitron text-xl sm:text-3xl text-white/10 font-black tracking-widest uppercase select-none">NEXUS GLOBAL MESH ARRAY</span>
+          
+          <div class="absolute top-1/4 left-1/3 w-3 h-3 bg-cyan rounded-full shadow-[0_0_15px_#00D4FF] animate-ping"></div>
+          <div class="absolute top-1/3 left-1/3 w-1.5 h-1.5 bg-cyan rounded-full shadow-[0_0_8px_#00D4FF]"></div>
+
+          <div class="absolute bottom-1/3 right-1/4 w-3 h-3 bg-purple rounded-full shadow-[0_0_15px_#9D50BB] animate-ping"></div>
+          <div class="absolute bottom-1/3 right-1/4 w-1.5 h-1.5 bg-purple rounded-full shadow-[0_0_8px_#9D50BB]"></div>
+
+          <div class="absolute top-1/2 right-1/3 w-3 h-3 bg-acid rounded-full shadow-[0_0_15px_#7FFF00] animate-ping"></div>
+          <div class="absolute top-1/2 right-1/3 w-1.5 h-1.5 bg-acid rounded-full shadow-[0_0_8px_#7FFF00]"></div>
+        </div>
+
+        <div class="relative z-10 flex flex-wrap gap-4 items-center justify-between text-xs font-mono text-white/40">
+          <p>Matrix Protocols: Active Security Layer Activated</p>
+          <p>Next Global Topology Sync In: <span class="text-cyan id-sync-timer">4000ms</span></p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="mt-32 relative z-10 border-t border-white/5 bg-darkest pt-16 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-5 gap-8 mb-12">
+      
+      <div class="md:col-span-2 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan to-purple p-0.5">
+            <div class="w-full h-full bg-darkest rounded-lg flex items-center justify-center font-orbitron font-bold text-white text-xs">N</div>
+          </div>
+          <span class="font-orbitron font-black text-white text-lg tracking-wider text-glow-cyan">NEXUS LABS</span>
+        </div>
+        <p class="text-xs text-white/50 leading-relaxed max-w-sm">
+          Pioneering distributed core platform software layers, deep cryptographic infrastructure frameworks, and elite decentralized professional ecosystems for the next decade.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="font-orbitron text-xs font-bold text-white tracking-widest uppercase mb-4">// System Map</h4>
+        <ul class="space-y-2 text-xs text-white/50 font-mono">
+          <li><button onclick="switchRouting('home')" class="hover:text-cyan transition-all">01 // System Dashboard</button></li>
+          <li><button onclick="switchRouting('freelancer')" class="hover:text-cyan transition-all">02 // Freelancer Node</button></li>
+          <li><button onclick="switchRouting('solutions')" class="hover:text-cyan transition-all">03 // Solutions Matrix</button></li>
+          <li><button onclick="switchRouting('network')" class="hover:text-cyan transition-all">04 // Perimeter Map</button></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="font-orbitron text-xs font-bold text-white tracking-widest uppercase mb-4">// Cyber Keys</h4>
+        <ul class="space-y-2 text-xs text-white/50 font-mono">
+          <li class="hover:text-purple-400 cursor-pointer">SHA-256 Ledger</li>
+          <li class="hover:text-purple-400 cursor-pointer">Zero-Knowledge API</li>
+          <li class="hover:text-purple-400 cursor-pointer">TLS 1.3 Tunneling</li>
+          <li class="hover:text-purple-400 cursor-pointer">Biometric Gateway</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="font-orbitron text-xs font-bold text-white tracking-widest uppercase mb-4">// Infrastructure</h4>
+        <div class="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-2 font-mono text-[11px]">
+          <div class="flex justify-between"><span class="text-white/40">Core UpTime:</span><span class="text-acid">99.982%</span></div>
+          <div class="flex justify-between"><span class="text-white/40">API Ingress:</span><span class="text-green-400">NOMINAL</span></div>
+          <div class="flex justify-between"><span class="text-white/40">Active Nodes:</span><span class="text-cyan">4,192 Online</span></div>
+        </div>
+      </div>
+
+    </div>
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-white/5 pt-8 text-center text-xs text-white/40 font-mono flex flex-col sm:flex-row justify-between items-center gap-4">
+      <p>&copy; 2026 NEXUS CORE ENTERPRISE SYSTEM ECOSYSTEM. ALL PERIMETER LOGS ARE PROTECTED SAFELY.</p>
+      <p class="text-white/20">Handcrafted with premium Gemini AI Dev Intelligence Architecture</p>
+    </div>
+  </footer>
+
+  <div id="auth-portal-overlay" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl">
+    <div class="w-full max-w-lg bg-[#07070c] rounded-2xl p-8 relative border border-cyan/40 shadow-[0_0_60px_rgba(0,212,255,0.15)]" id="auth-modal-box">
+      
+      <div class="absolute inset-0 bg-grid-matrix opacity-10 pointer-events-none rounded-2xl"></div>
+
+      <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-6 relative z-10">
+        <div class="flex items-center gap-3">
+          <div class="w-3 h-3 rounded-full bg-cyan shadow-[0_0_8px_#00D4FF] animate-ping"></div>
+          <h3 class="font-orbitron text-lg font-black text-white tracking-wider uppercase">Biometric Encryption Verification</h3>
+        </div>
+        <button onclick="closeAuthPortal()" class="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/60 hover:text-white hover:border-fire hover:text-fire transition-all">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <div class="p-4 rounded-xl bg-cyan/5 border border-cyan/20 mb-6 font-mono text-[11px] text-white/70 relative z-10 space-y-1">
+        <p class="text-cyan font-bold"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i> SECURE ACCESS BOUNDARY PROTOCOL</p>
+        <p>Input registered cryptographic cloud credentials to unlock private token arrays, client agreements dashboards, and cloud invoice configurations.</p>
+      </div>
+
+      <form id="auth-internal-form" onsubmit="executeAuthorizationSequence(event)" class="space-y-5 relative z-10">
+        
+        <div class="space-y-2">
+          <label class="text-[10px] text-white/50 uppercase tracking-widest font-mono font-bold block">01 // Cloud Security Identifier (Email Address)</label>
+          <div class="relative">
+            <span class="absolute left-4 top-3.5 text-white/30 text-xs"><i class="fa-solid fa-envelope"></i></span>
+            <input type="email" id="input-identity-email" placeholder="operator@nexus-systems.net" class="w-full bg-black/60 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-xs text-white placeholder-white/20 focus:outline-none focus:border-cyan focus:ring-1 focus:ring-cyan transition-all font-mono" required>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-[10px] text-white/50 uppercase tracking-widest font-mono font-bold block">02 // Access Vault Authorization Code (Password Cipher)</label>
+          <div class="relative">
+            <span class="absolute left-4 top-3.5 text-white/30 text-xs"><i class="fa-solid fa-shield"></i></span>
+            <input type="password" id="input-identity-cipher" placeholder="••••••••••••" class="w-full bg-black/60 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-xs text-white placeholder-white/20 focus:outline-none focus:border-cyan focus:ring-1 focus:ring-cyan transition-all font-mono" required>
+          </div>
+        </div>
+
+        <div id="auth-diagnostic-error" class="hidden text-xs text-fire p-3.5 bg-fire/10 border border-fire/20 rounded-xl font-mono font-medium"></div>
+
+        <button type="submit" class="w-full py-4 bg-gradient-to-r from-cyan via-purple to-fire text-black font-black uppercase tracking-widest text-xs rounded-xl hover:opacity-90 transition-all font-orbitron shadow-xl shadow-purple/20">Decrypt & Verify Identity</button>
+      </form>
+
+      <div id="auth-success-mainframe-overlay" class="hidden text-center py-12 space-y-6 relative z-10 animate-fade-up">
+        <div class="w-20 h-20 bg-acid/10 border-2 border-acid text-acid rounded-full flex items-center justify-center text-3xl mx-auto shadow-[0_0_30px_rgba(127,255,0,0.3)]">
+          <i class="fa-solid fa-fingerprint animate-pulse"></i>
+        </div>
+        <div class="space-y-2">
+          <h4 class="font-orbitron text-xl font-black text-white uppercase tracking-widest">Identity Stream Decompiled</h4>
+          <p class="text-xs text-white/40 font-mono">Token authorized. Initializing high-frequency ecosystem synchronization loops...</p>
+        </div>
+        <div class="w-full bg-white/5 h-1 rounded-full overflow-hidden max-w-xs mx-auto">
+          <div class="bg-acid h-full animate-pulse" style="width: 100%"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ---- SPA HIGH-FREQUENCY ROUTING ENGINE ----
+    function switchRouting(targetId) {
+      document.querySelectorAll('.page-view').forEach(view => {
+        view.classList.remove('active-view');
+      });
+      
+      const deploymentView = document.getElementById(`view-${targetId}`);
+      if(deploymentView) {
+        deploymentView.classList.add('active-view');
+      }
+
+      document.querySelectorAll('.router-trigger').forEach(trigger => {
+        if(trigger.getAttribute('data-page') === targetId) {
+          trigger.classList.remove('text-white/50');
+          trigger.classList.add('text-white', 'bg-white/5');
+        } else {
+          trigger.classList.remove('text-white', 'bg-white/5');
+          trigger.classList.add('text-white/50');
+        }
+      });
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---- SMART MOBILE DRAWER NAVIGATION INTERNALS ----
+    const hamburgerBtn = document.getElementById('hamburger-action');
+    const mobileDrawerContainer = document.getElementById('mobile-drawer');
+
+    function toggleDrawer() {
+      mobileDrawerContainer.classList.toggle('hidden');
+    }
+    if(hamburgerBtn) {
+      hamburgerBtn.addEventListener('click', toggleDrawer);
+    }
+
+    // ---- CRYPTO SECURITY LOGIN PORTAL ARCHITECTURE HANDLERS ----
+    const authOverlay = document.getElementById('auth-portal-overlay');
+    const authFormElement = document.getElementById('auth-internal-form');
+    const authSuccessContainer = document.getElementById('auth-success-mainframe-overlay');
+    const authErrorBanner = document.getElementById('auth-diagnostic-error');
+
+    function triggerAuthPortal() {
+      authOverlay.classList.remove('hidden');
+      authFormElement.classList.remove('hidden');
+      authSuccessContainer.classList.add('hidden');
+      authErrorBanner.classList.add('hidden');
+    }
+    function closeAuthPortal() {
+      authOverlay.classList.add('hidden');
+    }
+
+    function executeAuthorizationSequence(event) {
+      event.preventDefault();
+      const email = document.getElementById('input-identity-email').value;
+      const keyCipher = document.getElementById('input-identity-cipher').value;
+
+      if(keyCipher.length < 6) {
+        authErrorBanner.textContent = "CRITICAL METRIC EXCEPTION: SECURITY ACCESS CIPHER REQUIRMENT CONSTRAINTS NOT MET. MINIMUM 6 CHARS REQUIRED.";
+        authErrorBanner.classList.remove('hidden');
+        return;
+      }
+
+      authFormElement.classList.add('hidden');
+      authSuccessContainer.classList.remove('hidden');
+      
+      console.log('[NEXUS KERNEL SECURE AUTH]: Quantum security handshake generated for operational client identification profile: ', email);
+
+      setTimeout(() => {
+        closeAuthPortal();
+      }, 2500);
+    }
+
+    // ---- ULTRA-PRECISION PREMIUM LUXURY MOUSE DISPLACEMENT PHYSICS TRACKER ----
+    const pointerCursorDot = document.getElementById('cursor');
+    const pointerCursorRing = document.getElementById('cursor-ring');
+
+    if(pointerCursorDot && pointerCursorRing) {
+      window.addEventListener('mousemove', (coordinates) => {
+        pointerCursorDot.style.left = coordinates.clientX + 'px';
+        pointerCursorDot.style.top = coordinates.clientY + 'px';
+        
+        setTimeout(() => {
+          pointerCursorRing.style.left = coordinates.clientX + 'px';
+          pointerCursorRing.style.top = coordinates.clientY + 'px';
+        }, 30);
+      });
+
+      document.querySelectorAll('button, a, input, table tr, th, td').forEach(clickableAsset => {
+        clickableAsset.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+        clickableAsset.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+      });
+    }
+
+    // ---- INFINITE CONSOLE AUTOMATED TERMINAL PIPELINE KERNEL TELEMETRY ----
+    const kernelDiagnosticsPool = [
+      { msg: "Escrow clearing routine passed structural validation verification metrics.", layer: "Ledger Pipeline Layer", icon: "fa-shield-halved", hex: "#7FFF00" },
+      { msg: "New design proposal deployment token distributed to cluster endpoints.", layer: "Ecosystem Ingress", icon: "fa-network-wired", hex: "#00D4FF" },
+      { msg: "Quantum firewall isolated 12 invalid penetration attempts successfully.", layer: "Security Cluster Control", icon: "fa-mask", hex: "#FF2D78" },
+      { msg: "Global proxy asset cache synchronized perfectly across replication boundaries.", layer: "Data Mesh System", icon: "fa-cloud-arrow-up", hex: "#9D50BB" }
+    ];
+
+    setInterval(() => {
+      const liveKernelStreamBlock = document.getElementById('live-kernel-stream');
+      if(!liveKernelStreamBlock) return;
+      
+      const selectLogIndex = kernelDiagnosticsPool[Math.floor(Math.random() * kernelDiagnosticsPool.length)];
+      const logElement = document.createElement('div');
+      logElement.className = "p-3 bg-white/[0.02] border border-white/5 rounded-xl flex items-start gap-3 animate-fade-up";
+      logElement.innerHTML = `
+        <i class="fa-solid ${selectLogIndex.icon} mt-0.5 animate-pulse" style="color: ${selectLogIndex.hex}"></i>
+        <div>
+          <p class="text-white/90 font-medium">${selectLogIndex.msg}</p>
+          <p class="text-white/40 text-[9px]">${selectLogIndex.layer} • Just verified sync logs</p>
+        </div>
+      `;
+      
+      liveKernelStreamBlock.insertBefore(logElement, liveKernelStreamBlock.firstChild);
+      if(liveKernelStreamBlock.children.length > 4) {
+        liveKernelStreamBlock.removeChild(liveKernelStreamBlock.lastChild);
+      }
+    }, 4000);
+
+    // ---- LIVE COMPREHENSIVE MULTI-VARIANT INFRASTRUCTURE CHART SPECTRUM ----
+    window.addEventListener('DOMContentLoaded', () => {
+      const graphCanvasContext = document.getElementById('nexusDeepEngineChart');
+      if(!graphCanvasContext) return;
+      
+      new Chart(graphCanvasContext.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: ['Node 01:00', 'Node 03:00', 'Node 05:00', 'Node 07:00', 'Node 09:00', 'Node 11:00', 'Node 13:00', 'Node 15:00'],
+          datasets: [{
+            label: 'Primary Datacenter Throughput Bandwidth Load (TB/s)',
+            data: [42, 68, 51, 95, 110, 84, 142, 165],
+            borderColor: '#00D4FF',
+            backgroundColor: 'rgba(0, 212, 255, 0.02)',
+            borderWidth: 2,
+            pointBackgroundColor: '#00D4FF',
+            fill: true,
+            tension: 0.35
+          }, {
+            label: 'Concurrent Secure Women Freelancer Vault Connections',
+            data: [20, 45, 78, 62, 94, 120, 115, 158],
+            borderColor: '#9D50BB',
+            backgroundColor: 'rgba(157, 80, 187, 0.02)',
+            borderWidth: 2,
+            pointBackgroundColor: '#9D50BB',
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#ffffff60', font: { family: 'Plus Jakarta Sans', size: 11 } } }
+          },
+          scales: {
+            x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#ffffff40', font: { family: 'Plus Jakarta Sans', size: 10 } } },
+            y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#ffffff40', font: { family: 'Plus Jakarta Sans', size: 10 } } }
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
